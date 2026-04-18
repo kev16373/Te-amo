@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para Ashley ⚜️</title>
+    <link href="https://fonts.googleapis.com/css2?family=Courier+Prime&family=Playfair+Display:ital@1&display=swap" rel="stylesheet">
+    <style>
+        body { background-color: #000; color: #d1d1d1; margin: 0; display: flex; justify-content: center; align-items: center; height: 100vh; font-family: 'Courier Prime', monospace; text-align: center; overflow: hidden; perspective: 1200px; }
+        
+        #overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; background: rgba(0,0,0,0.95); z-index: 100; cursor: pointer; }
+        .btn-start { font-size: 1.5rem; border: 1px solid #fff; padding: 15px 30px; cursor: pointer; color: #fff; background: transparent; transition: 0.3s; }
+        .btn-start:hover { background: #fff; color: #000; }
+        
+        #main-content { display: none; width: 90%; max-width: 600px; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+        .line { margin: 10px 0; font-size: 1.3rem; min-height: 1.5em; text-align: left; width: 100%; position: relative; }
+        .line.active::after { content: '|'; animation: blink 0.7s infinite; margin-left: 5px; }
+        @keyframes blink { 50% { opacity: 0; } }
+
+        /* Lirio 3D */
+        .lily-container {
+            width: 150px; height: 250px; position: relative;
+            transform-style: preserve-3d; animation: rotateLily 20s linear infinite;
+            margin: 40px auto; opacity: 0; transition: opacity 3s ease-in, transform 3s ease-out, filter 1s ease;
+            transform: scale(0.1); cursor: pointer; z-index: 10;
+        }
+        .lily-bloom { opacity: 1; transform: scale(1); }
+        @keyframes rotateLily { from { transform: rotateY(0deg) rotateX(10deg); } to { transform: rotateY(360deg) rotateX(10deg); } }
+        .lily-glow { filter: drop-shadow(0 0 35px #ff69b4) brightness(1.5); transform: scale(1.15) !important; transition: 0.3s; }
+
+        .lily-petal {
+            width: 50px; height: 120px; background: #fff;
+            border-radius: 50% 50% 20% 20% / 80% 80% 10% 10%; position: absolute;
+            bottom: 50%; left: 50px; transform-origin: bottom center;
+            border: 1px solid #fcc;
+            background: radial-gradient(circle at center, rgba(255, 20, 147, 0.4) 10%, transparent 60%), linear-gradient(to top, #fff 40%, #ff69b4 100%);
+        }
+        .lily-petal:nth-child(1) { transform: rotateY(0deg) translateZ(15px) rotateX(-20deg); }
+        .lily-petal:nth-child(2) { transform: rotateY(60deg) translateZ(15px) rotateX(-20deg); }
+        .lily-petal:nth-child(3) { transform: rotateY(120deg) translateZ(15px) rotateX(-20deg); }
+        .lily-petal:nth-child(4) { transform: rotateY(180deg) translateZ(15px) rotateX(-20deg); }
+        .lily-petal:nth-child(5) { transform: rotateY(240deg) translateZ(15px) rotateX(-20deg); }
+        .lily-petal:nth-child(6) { transform: rotateY(300deg) translateZ(15px) rotateX(-20deg); }
+        .lily-stem { width: 8px; height: 180px; background: #134d13; position: absolute; top: 100px; left: 71px; border-radius: 4px; }
+
+        /* Mensaje Secreto */
+        #secret-message-area {
+            display: none; width: 100%; margin-top: 20px;
+            font-family: 'Playfair Display', serif; font-style: italic; font-size: 1.4rem; color: #ffcccc;
+            min-height: 4em; text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <audio id="audio" loop><source src="musica.mp3" type="audio/mpeg"></audio>
+
+    <div id="overlay"><button class="btn-start">Abrir carta</button></div>
+
+    <div id="main-content">
+        <div class="line" id="line1"></div><div class="line" id="line2"></div><div class="line" id="line3"></div>
+        <div class="line" id="line4"></div><div class="line" id="line5"></div><div class="line" id="line6"></div>
+        <div class="line" id="line7"></div><div class="line" id="line8"></div><div class="line" id="line9"></div>
+        <div class="line" id="line10"></div><div class="line" id="line11"></div>
+        <div class="line" id="line12" style="color: #ffcccc; margin-top: 20px;"></div>
+        
+        <div class="lily-container" id="final-lily">
+            <div class="lily-petal"></div><div class="lily-petal"></div><div class="lily-petal"></div>
+            <div class="lily-petal"></div><div class="lily-petal"></div><div class="lily-petal"></div>
+            <div class="lily-stem"></div>
+        </div>
+
+        <div id="secret-message-area"></div>
+    </div>
+
+    <script>
+        const textLines = [
+            "Si me preguntaran por qué te amo tanto,",
+            "respondería que tú no eres solo una persona,",
+            "eres una ilusión,",
+            "un mundo donde puedo ser yo.",
+            "Adorarte es como una religión,",
+            "algo que se siente y no necesita explicarse.",
+            "Eres lo más hermoso de mi mundo,",
+            "tus ojos, dos lunas brillantes,",
+            "sueño con el día en que pueda acariciar tu piel,",
+            "y perderme en el aroma de tu cabello radiante.",
+            "En fin, una belleza de mujer.",
+            "Y aunque hoy nos separen los kilómetros, mi promesa es que cada día te amaré con más fuerza que el anterior."
+        ];
+
+        const secretMessages = [
+            "No necesito que me lo expliquen sé que estoy vivo cuando estoy contigo.",
+            "Te amo tanto como Tsuki ama a los dinosaurios. 🦖",
+            "Te amo tanto como Nishinoya ama recibir. 🔥",
+            "Te amo tanto como Tendou ama bloquear. ⚜️",
+            "Te amo tanto como Osamu ama las bolas de arroz. 🍙",
+            "Te amo tanto como Kuroo ama a Kenma. ❤️",
+            "Conocerte fue como escuchar una canción por primera vez y saber que sería mi favorita."
+        ];
+
+        const overlay = document.getElementById('overlay');
+        const container = document.getElementById('main-content');
+        const audio = document.getElementById('audio');
+        const lily = document.getElementById('final-lily');
+        const secretArea = document.getElementById('secret-message-area');
+        let currentSecretIndex = 0;
+
+        overlay.addEventListener('click', async () => {
+            overlay.style.display = 'none';
+            container.style.display = 'flex';
+            audio.play();
+
+            for (let i = 0; i < textLines.length; i++) {
+                const el = document.getElementById(`line${i+1}`);
+                el.classList.add('active');
+                for (let char of textLines[i]) {
+                    el.innerHTML += char;
+                    await new Promise(r => setTimeout(r, 60));
+                }
+                el.classList.remove('active');
+                await new Promise(r => setTimeout(r, 700));
+            }
+            lily.classList.add('lily-bloom');
+        });
+
+        async function typeWriterSecret(text, element) {
+            element.innerHTML = ""; 
+            for (let char of text) {
+                element.innerHTML += char;
+                await new Promise(r => setTimeout(r, 40));
+            }
+        }
+
+        lily.addEventListener('click', async () => {
+            // Brillo
+            lily.classList.add('lily-glow');
+            setTimeout(() => lily.classList.remove('lily-glow'), 500);
+            
+            // Forzar aparición
+            secretArea.style.display = 'block';
+            
+            // Ciclar mensaje
+            await typeWriterSecret(secretMessages[currentSecretIndex], secretArea);
+            currentSecretIndex = (currentSecretIndex + 1) % secretMessages.length;
+        });
+    </script>
+</body>
+</html>
